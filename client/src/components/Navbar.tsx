@@ -20,7 +20,7 @@ export function Navbar() {
 
         {/* Centered Logo on Mobile */}
         <Link href="/">
-          <a className="flex items-center gap-2 group absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0">
+          <a className="flex items-center gap-2 group absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 md:static md:translate-x-0 md:translate-y-0">
             <div className="transition-transform group-hover:scale-105">
                <img src={logoImg} alt="Cacao di Pasqua" className="h-12 md:h-14 w-auto object-contain drop-shadow-lg" />
             </div>
