@@ -5,7 +5,9 @@ import { EggCustomizer } from "@/components/EggCustomizer";
 import { VideoBackground } from "@/components/VideoBackground";
 import { MeltingDivider } from "@/components/MeltingDivider";
 import { motion } from "framer-motion";
-import { Star, Truck, ShieldCheck, Heart, Gem, MapPin, Award } from "lucide-react";
+import { Star, Truck, ShieldCheck, Heart, Gem, MapPin, Award, Clock, HandMetal } from "lucide-react";
+import chocolateiroImg from "@assets/b106d31d-343e-4547-b4bc-9ae22b8bbfe0_1771024050017.png";
+import fabricaImg from "@assets/local_1771024042492.png";
 
 export default function Home() {
   return (
@@ -81,6 +83,62 @@ export default function Home() {
                   </motion.div>
                 ))}
               </div>
+            </div>
+          </section>
+
+          <section className="py-10 sm:py-16 px-4">
+            <div className="container mx-auto max-w-lg sm:max-w-5xl space-y-12 sm:space-y-20">
+
+              <motion.div
+                className="flex flex-col sm:flex-row items-center gap-6 sm:gap-10"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+                viewport={{ once: true }}
+              >
+                <div className="w-full sm:w-1/2 rounded-2xl overflow-hidden shadow-xl">
+                  <img src={chocolateiroImg} alt="Mestres Chocolateiros Cacao di Pasqua" className="w-full h-56 sm:h-72 object-cover" />
+                </div>
+                <div className="w-full sm:w-1/2 space-y-3 sm:space-y-4">
+                  <span className="text-accent font-bold tracking-widest uppercase text-[10px] sm:text-xs">Nossos Mestres</span>
+                  <h3 className="text-xl sm:text-3xl font-serif text-primary leading-tight">Feito à Mão por Mestres Chocolateiros</h3>
+                  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+                    Cada ovo de Páscoa Cacao di Pasqua é cuidadosamente produzido à mão por nossos mestres chocolateiros. Da temperagem do chocolate ao recheio cremoso, cada etapa segue um rigoroso processo artesanal que garante a qualidade e o sabor únicos que nos tornaram referência em Gramado.
+                  </p>
+                  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+                    Nossa equipe utiliza técnicas tradicionais europeias combinadas com ingredientes selecionados, criando ovos que são verdadeiras obras de arte comestíveis. Todo o processo é feito com luvas, toucas e seguindo os mais altos padrões de higiene e qualidade.
+                  </p>
+                </div>
+              </motion.div>
+
+              <motion.div
+                className="flex flex-col sm:flex-row-reverse items-center gap-6 sm:gap-10"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+                viewport={{ once: true }}
+              >
+                <div className="w-full sm:w-1/2 rounded-2xl overflow-hidden shadow-xl">
+                  <img src={fabricaImg} alt="Fábrica Cacao di Pasqua em Gramado" className="w-full h-56 sm:h-72 object-cover" />
+                </div>
+                <div className="w-full sm:w-1/2 space-y-3 sm:space-y-4">
+                  <span className="text-accent font-bold tracking-widest uppercase text-[10px] sm:text-xs">Nossa Fábrica</span>
+                  <h3 className="text-xl sm:text-3xl font-serif text-primary leading-tight">Loja & Fábrica Cacao di Pasqua</h3>
+                  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+                    Localizada no coração de Gramado, a capital brasileira do chocolate, nossa fábrica é onde a magia acontece. Com uma estrutura que remete a um castelo europeu, o espaço une tradição e modernidade em cada detalhe.
+                  </p>
+                  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+                    Venha conhecer nosso processo de produção e experimentar nossos chocolates frescos, direto da fábrica para você.
+                  </p>
+                  <div className="flex items-start gap-2 bg-secondary/30 rounded-xl p-3 mt-2">
+                    <MapPin className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                    <p className="text-xs sm:text-sm text-primary/80 font-medium">
+                      Rua João Carniel, 689 - Carniel, Gramado - RS
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+
             </div>
           </section>
 
