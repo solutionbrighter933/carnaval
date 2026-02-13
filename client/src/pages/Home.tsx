@@ -5,7 +5,7 @@ import { EggCustomizer } from "@/components/EggCustomizer";
 import { VideoBackground } from "@/components/VideoBackground";
 import { MeltingDivider } from "@/components/MeltingDivider";
 import { motion } from "framer-motion";
-import { Star, Truck, ShieldCheck, Heart } from "lucide-react";
+import { Star, Truck, ShieldCheck, Heart, Gem, MapPin, Award } from "lucide-react";
 
 export default function Home() {
   return (
@@ -30,28 +30,53 @@ export default function Home() {
         {/* Content Below - Restored White Branding */}
         <div className="relative z-20 bg-background pt-12">
           
-          <section className="py-12 sm:py-20 px-4">
-            <div className="container mx-auto max-w-lg sm:max-w-4xl">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 text-center">
+          <section className="py-12 sm:py-20 px-4" id="about">
+            <div className="container mx-auto max-w-lg sm:max-w-5xl">
+              <div className="text-center mb-8 sm:mb-12">
+                <motion.span
+                  className="text-accent font-bold tracking-widest uppercase text-[10px] sm:text-xs"
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true }}
+                >
+                  Por que nos escolher
+                </motion.span>
+                <motion.h2
+                  className="text-2xl sm:text-4xl font-serif text-primary mt-2"
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                >
+                  Tradição & Excelência
+                </motion.h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {[
-                  { icon: Star, title: "Cacau Premium", desc: "Blend exclusivo de cacau suíço e belga." },
-                  { icon: Heart, title: "Feito com Amor", desc: "Produção 100% artesanal por mestres chocolatiers." },
-                  { icon: ShieldCheck, title: "Garantia de Entrega", desc: "Embalagem térmica que garante a integridade." }
+                  { icon: Gem, title: "Cacau Suíço", desc: "Blend exclusivo importado da Suíça e Bélgica, selecionado grão a grão para garantir sabor e textura incomparáveis." },
+                  { icon: MapPin, title: "Feito em Gramado", desc: "Processo artesanal desenvolvido na capital do chocolate brasileiro, por mestres chocolateiros com décadas de experiência." },
+                  { icon: Heart, title: "100% Artesanal", desc: "Cada ovo é moldado, recheado e decorado à mão com dedicação. Nenhuma linha de produção industrial." },
+                  { icon: Award, title: "Ingredientes Nobres", desc: "Lindt, Milka, Dubai Chocolate — trabalhamos apenas com as marcas mais prestigiadas do mundo." },
+                  { icon: ShieldCheck, title: "Entrega Garantida", desc: "Embalagem térmica premium com proteção anti-impacto que garante a integridade do seu ovo até a sua porta." },
+                  { icon: Star, title: "Brinquedo Exclusivo", desc: "Tecnologia de impressão 3D transforma a foto do seu filho em um boneco personalizado dentro do ovo." },
                 ].map((feature, i) => (
                   <motion.div 
                     key={i}
-                    className="flex sm:flex-col items-center sm:items-center gap-3 sm:gap-4 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-border hover:shadow-lg transition-all text-left sm:text-center"
-                    initial={{ opacity: 0, y: 20 }}
+                    className="group relative p-5 sm:p-6 rounded-2xl bg-white border border-border text-left overflow-hidden cursor-default"
+                    initial={{ opacity: 0, y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1 }}
+                    transition={{ delay: i * 0.08, duration: 0.5 }}
                     viewport={{ once: true }}
+                    whileHover={{ y: -4, boxShadow: "0 20px 40px -12px rgba(62,39,35,0.15)" }}
                   >
-                    <div className="w-12 h-12 sm:w-16 sm:h-16 mx-0 sm:mx-auto bg-primary text-white rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
-                      <feature.icon className="w-5 h-5 sm:w-8 sm:h-8" />
-                    </div>
-                    <div>
-                      <h3 className="text-base sm:text-xl font-serif font-bold text-primary">{feature.title}</h3>
-                      <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm mt-0.5 sm:mt-2">{feature.desc}</p>
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-accent/5 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+                    <div className="relative z-10">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 bg-gradient-to-br from-primary to-primary/80 text-white rounded-xl flex items-center justify-center shadow-lg mb-4 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                        <feature.icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                      </div>
+                      <h3 className="text-sm sm:text-base font-serif font-bold text-primary mb-1.5">{feature.title}</h3>
+                      <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm">{feature.desc}</p>
                     </div>
                   </motion.div>
                 ))}
