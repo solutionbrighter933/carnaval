@@ -5,7 +5,7 @@ import { ArrowDown } from "lucide-react";
 
 export function Hero() {
   return (
-    <section className="relative min-h-[95dvh] flex flex-col justify-center pt-20 pb-12 overflow-hidden mobile-touch-action">
+    <section className="relative min-h-[95dvh] flex flex-col justify-center pt-28 pb-12 overflow-hidden mobile-touch-action">
       {/* Content */}
       <div className="container mx-auto px-4 flex flex-col gap-8 relative z-10 h-full justify-center">
         
