@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -8,6 +8,7 @@ import { Upload, Sparkles, Check, ChevronRight, ChevronLeft, ShoppingBag, Loader
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { PixLoadingScreen } from "./PixLoadingScreen";
+import { PixCheckoutScreen } from "./PixCheckoutScreen";
 
 const CHOCOLATES = [
   { id: "lindt", label: "Lindt", desc: "Suíço Premium", color: "bg-[#8B4513]" },
@@ -56,6 +57,7 @@ export function EggCustomizer() {
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "card">("pix");
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [showPixLoading, setShowPixLoading] = useState(false);
+  const [showPixCheckout, setShowPixCheckout] = useState(false);
   const [pixApiDone, setPixApiDone] = useState(false);
   const [pixResult, setPixResult] = useState<any>(null);
 
@@ -119,12 +121,18 @@ export function EggCustomizer() {
     }
   };
 
-  const [pixError, setPixError] = useState(false);
+  const [pixLoadingTimerDone, setPixLoadingTimerDone] = useState(false);
 
   const handlePixLoadingComplete = useCallback(() => {
-    setShowPixLoading(false);
-    setOrderSuccess(true);
+    setPixLoadingTimerDone(true);
   }, []);
+
+  useEffect(() => {
+    if (pixLoadingTimerDone && pixApiDone) {
+      setShowPixLoading(false);
+      setShowPixCheckout(true);
+    }
+  }, [pixLoadingTimerDone, pixApiDone]);
 
   const handleSubmit = () => {
     if (!customerName.trim() || !customerPhone.trim() || !customerAddress.trim()) return;
@@ -138,8 +146,35 @@ export function EggCustomizer() {
     }
   };
 
+  const resetForm = () => {
+    setOrderSuccess(false);
+    setShowPixCheckout(false);
+    setPixLoadingTimerDone(false);
+    setCurrentStepIndex(0);
+    setWeight([350]);
+    setSelectedChocolate("lindt");
+    setSelectedFilling("nutella");
+    setCustomerName("");
+    setCustomerPhone("");
+    setCustomerAddress("");
+    setPaymentMethod("pix");
+    setPixApiDone(false);
+    setPixResult(null);
+  };
+
   if (showPixLoading) {
     return <PixLoadingScreen customerName={customerName} onComplete={handlePixLoadingComplete} />;
+  }
+
+  if (showPixCheckout) {
+    return (
+      <PixCheckoutScreen
+        pixResult={pixResult}
+        customerName={customerName}
+        amount={pixPrice}
+        onNewOrder={resetForm}
+      />
+    );
   }
 
   if (orderSuccess) {
@@ -161,26 +196,14 @@ export function EggCustomizer() {
             <div className="bg-secondary/30 rounded-xl p-3 text-sm">
               <span className="text-muted-foreground">Valor: </span>
               <strong className="text-primary">
-                {paymentMethod === "pix" ? formatPrice(pixPrice) : formatPrice(price)}
+                {formatPrice(price)}
               </strong>
-              <span className="text-muted-foreground"> via {paymentMethod === "pix" ? "PIX" : "Cartão"}</span>
+              <span className="text-muted-foreground"> via Cartão</span>
             </div>
             <Button
               data-testid="button-new-order"
               className="rounded-xl bg-accent hover:bg-accent/90 text-white mt-4 w-full sm:w-auto"
-              onClick={() => {
-                setOrderSuccess(false);
-                setCurrentStepIndex(0);
-                setWeight([350]);
-                setSelectedChocolate("lindt");
-                setSelectedFilling("nutella");
-                setCustomerName("");
-                setCustomerPhone("");
-                setCustomerAddress("");
-                setPaymentMethod("pix");
-                setPixApiDone(false);
-                setPixResult(null);
-              }}
+              onClick={resetForm}
             >
               Fazer Outro Pedido
             </Button>
