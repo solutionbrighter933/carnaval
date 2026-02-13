@@ -75,9 +75,24 @@ export default function Home() {
                     <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-accent/5 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
                     <div className="relative z-10">
-                      <div className="w-11 h-11 sm:w-12 sm:h-12 bg-gradient-to-br from-primary to-primary/80 text-white rounded-xl flex items-center justify-center shadow-lg mb-4 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                      <motion.div
+                        className="w-11 h-11 sm:w-12 sm:h-12 bg-gradient-to-br from-primary to-primary/80 text-white rounded-xl flex items-center justify-center shadow-lg mb-4"
+                        initial={{ scale: 0.8, rotate: -10 }}
+                        whileInView={{
+                          scale: [1, 1.15, 1, 1.1, 1],
+                          rotate: [0, 5, -3, 4, 0],
+                        }}
+                        transition={{
+                          delay: i * 0.15,
+                          duration: 2.5,
+                          repeat: Infinity,
+                          repeatDelay: 3,
+                          ease: "easeInOut",
+                        }}
+                        viewport={{ once: false }}
+                      >
                         <feature.icon className="w-5 h-5 sm:w-6 sm:h-6" />
-                      </div>
+                      </motion.div>
                       <h3 className="text-sm sm:text-base font-serif font-bold text-primary mb-1.5">{feature.title}</h3>
                       <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm">{feature.desc}</p>
                     </div>
