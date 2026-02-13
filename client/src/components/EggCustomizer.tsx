@@ -53,6 +53,7 @@ export function EggCustomizer() {
   const [selectedFilling, setSelectedFilling] = useState("nutella");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [customerCpf, setCustomerCpf] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "card">("pix");
   const [orderSuccess, setOrderSuccess] = useState(false);
@@ -91,6 +92,7 @@ export function EggCustomizer() {
       const res = await apiRequest("POST", "/api/pix/create", {
         customerName,
         customerPhone,
+        customerCpf,
         customerAddress,
         weight: weight[0],
         chocolate: selectedChocolate,
@@ -135,7 +137,7 @@ export function EggCustomizer() {
   }, [pixLoadingTimerDone, pixApiDone]);
 
   const handleSubmit = () => {
-    if (!customerName.trim() || !customerPhone.trim() || !customerAddress.trim()) return;
+    if (!customerName.trim() || !customerPhone.trim() || !customerAddress.trim() || (paymentMethod === "pix" && !customerCpf.trim())) return;
 
     if (paymentMethod === "pix") {
       setShowPixLoading(true);
@@ -156,6 +158,7 @@ export function EggCustomizer() {
     setSelectedFilling("nutella");
     setCustomerName("");
     setCustomerPhone("");
+    setCustomerCpf("");
     setCustomerAddress("");
     setPaymentMethod("pix");
     setPixApiDone(false);
@@ -418,6 +421,18 @@ export function EggCustomizer() {
                       className="rounded-xl h-11 text-sm"
                     />
                   </div>
+                  {paymentMethod === "pix" && (
+                    <div>
+                      <Label className="text-[11px] text-muted-foreground mb-1.5 block">CPF</Label>
+                      <Input
+                        data-testid="input-cpf"
+                        placeholder="000.000.000-00"
+                        value={customerCpf}
+                        onChange={(e) => setCustomerCpf(e.target.value)}
+                        className="rounded-xl h-11 text-sm"
+                      />
+                    </div>
+                  )}
                   <div>
                     <Label className="text-[11px] text-muted-foreground mb-1.5 block">Endereço de Entrega</Label>
                     <Input

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { QrCode, Copy, Check, ShieldCheck, Clock, ArrowLeft, AlertTriangle } from "lucide-react";
+import { QrCode as QrCodeIcon, Copy, Check, ShieldCheck, Clock, ArrowLeft, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { QRCodeSVG } from "qrcode.react";
 
 interface PixCheckoutScreenProps {
   pixResult: any;
@@ -20,7 +21,6 @@ export function PixCheckoutScreen({ pixResult, customerName, amount, onNewOrder 
 
   const hasError = !pixResult || pixResult.success === false;
   const pixCode = pixResult?.pixCode || pixResult?.qrCode || "";
-  const qrCodeImage = pixResult?.qrCode || "";
 
   const handleCopy = async () => {
     if (!pixCode) return;
@@ -51,7 +51,7 @@ export function PixCheckoutScreen({ pixResult, customerName, amount, onNewOrder 
             className="bg-white rounded-3xl shadow-2xl border border-red-200 p-5 sm:p-8 max-w-md mx-auto text-center space-y-5"
           >
             <div className="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto border border-red-200">
-              <AlertTriangle className="w-7 h-7 text-red-500" />
+              <AlertTriangle className="w-7 h-7 text-red-500" data-testid="icon-pix-error" />
             </div>
             <h3 className="text-xl sm:text-2xl font-serif text-primary" data-testid="text-pix-error-title">
               Erro ao gerar PIX
@@ -84,7 +84,7 @@ export function PixCheckoutScreen({ pixResult, customerName, amount, onNewOrder 
         >
           <div className="text-center space-y-2">
             <div className="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center mx-auto border border-green-200">
-              <QrCode className="w-7 h-7 text-green-600" />
+              <QrCodeIcon className="w-7 h-7 text-green-600" />
             </div>
             <h3 className="text-xl sm:text-2xl font-serif text-primary" data-testid="text-pix-checkout-title">
               Pagamento PIX
@@ -101,14 +101,15 @@ export function PixCheckoutScreen({ pixResult, customerName, amount, onNewOrder 
             </div>
           </div>
 
-          {qrCodeImage && (
-            <div className="flex justify-center">
+          {pixCode && (
+            <div className="flex justify-center" data-testid="img-pix-qrcode">
               <div className="bg-white border-2 border-primary/10 rounded-2xl p-4 shadow-sm">
-                <img
-                  src={qrCodeImage}
-                  alt="QR Code PIX"
-                  className="w-48 h-48 sm:w-56 sm:h-56"
-                  data-testid="img-pix-qrcode"
+                <QRCodeSVG
+                  value={pixCode}
+                  size={224}
+                  level="M"
+                  bgColor="#ffffff"
+                  fgColor="#1a1a1a"
                 />
               </div>
             </div>

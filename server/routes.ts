@@ -54,9 +54,9 @@ export async function registerRoutes(
 
   app.post("/api/pix/create", async (req, res) => {
     try {
-      const { customerName, customerPhone, customerAddress, weight, chocolate, filling } = req.body;
+      const { customerName, customerPhone, customerCpf, customerAddress, weight, chocolate, filling } = req.body;
 
-      if (!customerName || !customerPhone || !customerAddress || !weight || !chocolate || !filling) {
+      if (!customerName || !customerPhone || !customerCpf || !customerAddress || !weight || !chocolate || !filling) {
         return res.status(400).json({ message: "Dados obrigatórios faltando" });
       }
 
@@ -69,78 +69,67 @@ export async function registerRoutes(
       const PRICE_PER_GRAM = 0.40;
       const fullPrice = BASE_PRICE + (w - 200) * PRICE_PER_GRAM;
       const pixPrice = Math.round(fullPrice * 0.7 * 100) / 100;
+      const amountInCents = Math.round(pixPrice * 100);
 
-      const productRes = await umbrellaFetch("/user/products", {
+      const transactionRes = await umbrellaFetch("/user/transactions", {
         method: "POST",
         body: JSON.stringify({
-          title: `Ovo de Páscoa ${chocolate} ${w}g - ${filling}`,
-          description: `Ovo personalizado ${w}g, chocolate ${chocolate}, recheio ${filling}`,
-          shippingType: "PHYSICAL",
-          status: "ACTIVE",
-          unitPrice: pixPrice,
-          maxInstallments: 1,
-          paymentMethod: { PIX: true, CREDIT_CARD: false, BOLETO: false },
-        }),
-      });
-
-      if (productRes.error) {
-        console.error("Umbrella product error:", productRes);
-        return res.status(400).json({ message: "Erro ao criar produto", details: productRes });
-      }
-
-      const linkId = productRes.data?.uniqueProductLinkId;
-      if (!linkId) {
-        return res.status(400).json({ message: "Erro: linkId não retornado", details: productRes });
-      }
-
-      const orderRes = await umbrellaFetch(`/public/checkout/create-order/${linkId}`, {
-        method: "POST",
-      });
-
-      if (orderRes.error) {
-        console.error("Umbrella order error:", orderRes);
-        return res.status(400).json({ message: "Erro ao criar pedido de checkout", details: orderRes });
-      }
-
-      const orderId = orderRes.data?.id;
-      if (!orderId) {
-        return res.status(400).json({ message: "Erro: orderId não retornado", details: orderRes });
-      }
-
-      const nameParts = customerName.trim().split(" ");
-      const paymentRes = await umbrellaFetch(`/public/checkout/payment/${orderId}`, {
-        method: "POST",
-        body: JSON.stringify({
-          fullName: customerName,
-          document: "00000000000",
-          email: "cliente@cacaudipasqua.com.br",
-          phone: customerPhone.replace(/\D/g, ""),
-          zipCode: "95670000",
-          street: customerAddress,
-          streetNumber: "0",
-          neighborhood: "Centro",
-          complement: "",
-          city: "Gramado",
-          state: "RS",
-          country: "BR",
-          paymentMethod: "pix",
+          amount: amountInCents,
+          currency: "BRL",
+          paymentMethod: "PIX",
           installments: 1,
+          customer: {
+            name: customerName,
+            email: "cliente@cacaudipasqua.com.br",
+            document: {
+              number: customerCpf.replace(/\D/g, "").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4"),
+              type: "CPF",
+            },
+            phone: customerPhone,
+            address: {
+              street: customerAddress,
+              streetNumber: "0",
+              complement: "",
+              zipCode: "95670-000",
+              neighborhood: "Centro",
+              city: "Gramado",
+              state: "RS",
+              country: "BR",
+            },
+          },
+          items: [
+            {
+              title: `Ovo de Páscoa ${chocolate} ${w}g - ${filling}`,
+              unitPrice: amountInCents,
+              quantity: 1,
+              tangible: true,
+            },
+          ],
+          pix: {
+            expiresInDays: 1,
+          },
+          traceable: true,
         }),
       });
 
-      if (paymentRes.error) {
-        console.error("Umbrella payment error:", paymentRes);
-        return res.status(400).json({ message: "Erro ao gerar pagamento PIX", details: paymentRes });
+      console.log("Umbrella transaction response:", JSON.stringify(transactionRes, null, 2));
+
+      if (transactionRes.error || transactionRes.statusCode >= 400) {
+        console.error("Umbrella transaction error:", transactionRes);
+        return res.status(400).json({ message: "Erro ao criar transação PIX", details: transactionRes });
       }
 
-      const payment = paymentRes.data?.order?.payment;
+      const txData = transactionRes.data || transactionRes;
+      const pixData = txData.pix || txData.payment?.pix || {};
+      const qrCodeStr = pixData.qrCode || txData.qrCode || "";
+      const pixCodeStr = pixData.payload || pixData.qrCodeText || txData.pixCopiaECola || qrCodeStr;
+
       res.json({
         success: true,
-        paymentId: payment?.id,
-        qrCode: payment?.qrCode || payment?.pix?.qrCode,
-        pixCode: payment?.pix?.qrCodeBase64 || payment?.pix?.payload || payment?.pix?.qrCode,
-        payUrl: payment?.payUrl,
-        status: payment?.status,
+        paymentId: txData.id,
+        qrCode: qrCodeStr,
+        pixCode: pixCodeStr,
+        status: txData.status,
         amount: pixPrice,
       });
     } catch (e: any) {
