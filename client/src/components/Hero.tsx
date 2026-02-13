@@ -64,11 +64,12 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.6 }}
           >
-            <Button className="h-12 sm:h-14 w-full text-base sm:text-lg rounded-full bg-accent hover:bg-accent/90 text-white shadow-[0_0_30px_rgba(220,53,69,0.4)] border border-white/10 backdrop-blur-sm transition-all hover:scale-105 active:scale-95">
+            <Button
+              data-testid="button-personalizar"
+              className="h-12 sm:h-14 w-full text-base sm:text-lg rounded-full bg-accent hover:bg-accent/90 text-white shadow-[0_0_30px_rgba(220,53,69,0.4)] border border-white/10 backdrop-blur-sm transition-all hover:scale-105 active:scale-95"
+              onClick={() => document.getElementById("customizer")?.scrollIntoView({ behavior: "smooth" })}
+            >
               Personalizar Agora
-            </Button>
-            <Button variant="ghost" className="h-9 sm:h-10 text-xs sm:text-sm text-white/70 hover:text-white hover:bg-white/10">
-              Ver Catálogo Completo
             </Button>
           </motion.div>
         </div>

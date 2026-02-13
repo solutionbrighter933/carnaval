@@ -28,7 +28,12 @@ export function Navbar() {
           <a href="#customizer" className="hover:text-accent transition-colors drop-shadow-md">Personalizar</a>
         </div>
         
-        <Button size="icon" className="bg-accent/80 hover:bg-accent text-white rounded-full shadow-lg ring-2 ring-white/20 w-9 h-9 sm:w-10 sm:h-10 backdrop-blur-md">
+        <Button
+          size="icon"
+          data-testid="button-cart"
+          className="bg-accent/80 hover:bg-accent text-white rounded-full shadow-lg ring-2 ring-white/20 w-9 h-9 sm:w-10 sm:h-10 backdrop-blur-md"
+          onClick={() => document.getElementById("customizer")?.scrollIntoView({ behavior: "smooth" })}
+        >
           <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
         </Button>
       </div>
