@@ -7,7 +7,7 @@ export function VideoBackground() {
          - backdrop-blur-[2px]: Softens the video details slightly
          - mix-blend-mode: ensuring it blends nicely
       */}
-      <div className="absolute inset-0 z-10 bg-black/30 backdrop-blur-[2px] pointer-events-none" />
+      <div className="absolute inset-0 z-10 bg-black/40 backdrop-blur-[6px] pointer-events-none" />
       
       {/* Gradient Overlay for the "slowly changing colors" effect - Kept but made lighter */}
       <div className="absolute inset-0 z-20 mix-blend-overlay opacity-50 animate-gradient-xy bg-gradient-to-br from-primary/30 via-accent/10 to-white/20 pointer-events-none" />
