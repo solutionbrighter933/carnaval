@@ -4,8 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Upload, Sparkles, Check, ChevronRight, ChevronLeft, ShoppingBag, Loader2, PartyPopper } from "lucide-react";
+import { Upload, Sparkles, Check, ChevronRight, ChevronLeft, ShoppingBag, Loader2, PartyPopper, CreditCard, QrCode } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -34,6 +33,17 @@ const STEPS = [
   { id: "info", title: "Dados" },
 ];
 
+const BASE_PRICE = 89.98;
+const PRICE_PER_GRAM_ABOVE_200 = 0.40;
+
+function calculatePrice(weightGrams: number) {
+  return BASE_PRICE + (weightGrams - 200) * PRICE_PER_GRAM_ABOVE_200;
+}
+
+function formatPrice(value: number) {
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
 export function EggCustomizer() {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [weight, setWeight] = useState([350]);
@@ -41,19 +51,25 @@ export function EggCustomizer() {
   const [selectedFilling, setSelectedFilling] = useState("nutella");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
-  const [notes, setNotes] = useState("");
+  const [customerAddress, setCustomerAddress] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"pix" | "card">("pix");
   const [orderSuccess, setOrderSuccess] = useState(false);
+
+  const price = calculatePrice(weight[0]);
+  const pixPrice = price * 0.7;
 
   const createOrder = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/orders", {
         customerName,
         customerPhone,
+        customerAddress,
         weight: weight[0],
         chocolate: selectedChocolate,
         filling: selectedFilling,
-        notes: notes || null,
+        paymentMethod,
         photoUrl: null,
+        notes: null,
       });
       return res.json();
     },
@@ -76,7 +92,7 @@ export function EggCustomizer() {
   };
 
   const handleSubmit = () => {
-    if (!customerName.trim() || !customerPhone.trim()) return;
+    if (!customerName.trim() || !customerPhone.trim() || !customerAddress.trim()) return;
     createOrder.mutate();
   };
 
@@ -96,6 +112,13 @@ export function EggCustomizer() {
             <p className="text-sm text-muted-foreground leading-relaxed">
               Obrigado, <strong>{customerName}</strong>! Entraremos em contato pelo WhatsApp para confirmar seu ovo de <strong>{weight[0]}g</strong> de chocolate <strong>{CHOCOLATES.find(c => c.id === selectedChocolate)?.label}</strong> com recheio de <strong>{FILLINGS.find(f => f.id === selectedFilling)?.label}</strong>.
             </p>
+            <div className="bg-secondary/30 rounded-xl p-3 text-sm">
+              <span className="text-muted-foreground">Valor: </span>
+              <strong className="text-primary">
+                {paymentMethod === "pix" ? formatPrice(pixPrice) : formatPrice(price)}
+              </strong>
+              <span className="text-muted-foreground"> via {paymentMethod === "pix" ? "PIX" : "Cartão"}</span>
+            </div>
             <Button
               data-testid="button-new-order"
               className="rounded-xl bg-accent hover:bg-accent/90 text-white mt-4 w-full sm:w-auto"
@@ -107,7 +130,8 @@ export function EggCustomizer() {
                 setSelectedFilling("nutella");
                 setCustomerName("");
                 setCustomerPhone("");
-                setNotes("");
+                setCustomerAddress("");
+                setPaymentMethod("pix");
               }}
             >
               Fazer Outro Pedido
@@ -165,6 +189,7 @@ export function EggCustomizer() {
                     max={500} 
                     min={200} 
                     step={50} 
+                    value={weight}
                     onValueChange={setWeight}
                     className="cursor-pointer"
                   />
@@ -175,9 +200,17 @@ export function EggCustomizer() {
                   </div>
                 </div>
 
-                <div className="bg-secondary/30 rounded-xl p-3 sm:p-4 text-center">
-                  <span className="text-xs text-muted-foreground">Preço base a partir de</span>
-                  <div className="text-lg sm:text-xl font-bold text-primary mt-1">R$ 89,98</div>
+                <div className="bg-secondary/30 rounded-xl p-3 sm:p-4 text-center space-y-1">
+                  <span className="text-xs text-muted-foreground">Valor do ovo</span>
+                  <motion.div
+                    key={weight[0]}
+                    initial={{ scale: 1.1, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="text-xl sm:text-2xl font-bold text-primary"
+                    data-testid="text-price"
+                  >
+                    {formatPrice(price)}
+                  </motion.div>
                 </div>
               </motion.div>
             )}
@@ -291,7 +324,7 @@ export function EggCustomizer() {
               >
                 <div className="text-center">
                   <Label className="text-base sm:text-lg font-serif text-primary block">Seus Dados</Label>
-                  <p className="text-[11px] sm:text-xs text-muted-foreground mt-1">Para entrarmos em contato</p>
+                  <p className="text-[11px] sm:text-xs text-muted-foreground mt-1">Preencha para finalizar</p>
                 </div>
                 <div className="space-y-3">
                   <div>
@@ -305,7 +338,7 @@ export function EggCustomizer() {
                     />
                   </div>
                   <div>
-                    <Label className="text-[11px] text-muted-foreground mb-1.5 block">WhatsApp</Label>
+                    <Label className="text-[11px] text-muted-foreground mb-1.5 block">Telefone / WhatsApp</Label>
                     <Input
                       data-testid="input-phone"
                       placeholder="(11) 99999-9999"
@@ -315,24 +348,73 @@ export function EggCustomizer() {
                     />
                   </div>
                   <div>
-                    <Label className="text-[11px] text-muted-foreground mb-1.5 block">Observações (opcional)</Label>
-                    <Textarea
-                      data-testid="input-notes"
-                      placeholder="Alguma observação especial?"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      className="rounded-xl resize-none text-sm"
-                      rows={3}
+                    <Label className="text-[11px] text-muted-foreground mb-1.5 block">Endereço de Entrega</Label>
+                    <Input
+                      data-testid="input-address"
+                      placeholder="Rua, número, bairro, cidade"
+                      value={customerAddress}
+                      onChange={(e) => setCustomerAddress(e.target.value)}
+                      className="rounded-xl h-11 text-sm"
                     />
                   </div>
                 </div>
 
-                <div className="bg-secondary/30 rounded-xl p-3 space-y-1.5">
+                <div className="space-y-2 pt-2">
+                  <Label className="text-[11px] text-muted-foreground block">Forma de Pagamento</Label>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div
+                      data-testid="button-payment-pix"
+                      onClick={() => setPaymentMethod("pix")}
+                      className={`relative p-3 sm:p-4 rounded-xl border-2 cursor-pointer transition-all active:scale-[0.98] text-center ${paymentMethod === "pix" ? "border-green-500 bg-green-50 shadow-md" : "border-transparent bg-secondary/20 hover:bg-secondary/30"}`}
+                    >
+                      {paymentMethod === "pix" && (
+                        <div className="absolute top-2 right-2 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+                          <Check className="w-3 h-3 text-white" />
+                        </div>
+                      )}
+                      <QrCode className={`w-6 h-6 mx-auto mb-1.5 ${paymentMethod === "pix" ? "text-green-600" : "text-primary/50"}`} />
+                      <span className="font-bold text-sm text-primary block">PIX</span>
+                      <span className="text-[10px] text-green-600 font-bold block mt-0.5">30% OFF</span>
+                      <span className="text-[10px] text-muted-foreground block">1ª compra</span>
+                    </div>
+                    <div
+                      data-testid="button-payment-card"
+                      onClick={() => setPaymentMethod("card")}
+                      className={`relative p-3 sm:p-4 rounded-xl border-2 cursor-pointer transition-all active:scale-[0.98] text-center ${paymentMethod === "card" ? "border-accent bg-accent/5 shadow-md" : "border-transparent bg-secondary/20 hover:bg-secondary/30"}`}
+                    >
+                      {paymentMethod === "card" && (
+                        <div className="absolute top-2 right-2 w-5 h-5 bg-accent rounded-full flex items-center justify-center">
+                          <Check className="w-3 h-3 text-white" />
+                        </div>
+                      )}
+                      <CreditCard className={`w-6 h-6 mx-auto mb-1.5 ${paymentMethod === "card" ? "text-accent" : "text-primary/50"}`} />
+                      <span className="font-bold text-sm text-primary block">Cartão</span>
+                      <span className="text-[10px] text-muted-foreground block mt-0.5">À vista</span>
+                      <span className="text-[10px] text-muted-foreground block">Sem desconto</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-secondary/30 rounded-xl p-3 space-y-2">
                   <p className="text-[11px] font-bold text-primary/70 uppercase tracking-wider">Resumo do Pedido</p>
                   <div className="flex flex-wrap gap-1.5">
                     <span className="text-[10px] bg-white px-2 py-1 rounded-full border border-primary/10 text-primary/80 font-medium">{weight[0]}g</span>
                     <span className="text-[10px] bg-white px-2 py-1 rounded-full border border-primary/10 text-primary/80 font-medium">{CHOCOLATES.find(c => c.id === selectedChocolate)?.label}</span>
                     <span className="text-[10px] bg-white px-2 py-1 rounded-full border border-primary/10 text-primary/80 font-medium">{FILLINGS.find(f => f.id === selectedFilling)?.label}</span>
+                    <span className="text-[10px] bg-white px-2 py-1 rounded-full border border-primary/10 text-primary/80 font-medium">{paymentMethod === "pix" ? "PIX" : "Cartão"}</span>
+                  </div>
+                  <div className="flex items-center justify-between pt-1.5 border-t border-primary/5">
+                    <span className="text-xs text-muted-foreground">Total:</span>
+                    <div className="text-right">
+                      {paymentMethod === "pix" ? (
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-muted-foreground line-through">{formatPrice(price)}</span>
+                          <span className="text-base font-bold text-green-600" data-testid="text-final-price">{formatPrice(pixPrice)}</span>
+                        </div>
+                      ) : (
+                        <span className="text-base font-bold text-primary" data-testid="text-final-price">{formatPrice(price)}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -361,7 +443,7 @@ export function EggCustomizer() {
                 data-testid="button-submit-order"
                 className="flex-[2] rounded-xl bg-accent hover:bg-accent/90 text-white shadow-lg shadow-accent/20 h-11 sm:h-12 text-sm"
                 onClick={handleSubmit}
-                disabled={createOrder.isPending || !customerName.trim() || !customerPhone.trim()}
+                disabled={createOrder.isPending || !customerName.trim() || !customerPhone.trim() || !customerAddress.trim()}
               >
                 {createOrder.isPending ? (
                   <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Enviando...</>

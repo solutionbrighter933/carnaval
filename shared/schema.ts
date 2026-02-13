@@ -13,11 +13,13 @@ export const orders = pgTable("orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   customerName: text("customer_name").notNull(),
   customerPhone: text("customer_phone").notNull(),
+  customerAddress: text("customer_address").notNull(),
   weight: integer("weight").notNull(),
   chocolate: text("chocolate").notNull(),
   filling: text("filling").notNull(),
   photoUrl: text("photo_url"),
   notes: text("notes"),
+  paymentMethod: text("payment_method").notNull().default("pix"),
   status: text("status").notNull().default("pending"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
