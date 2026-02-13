@@ -57,8 +57,8 @@ export function Hero() {
           <motion.p 
             className="text-sm sm:text-base text-white/80 max-w-xs mx-auto font-medium leading-relaxed drop-shadow-md"
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
+            animate={{ opacity: [0, 1, 0.4, 1], y: 0 }}
+            transition={{ opacity: { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.4 }, y: { duration: 0.8, delay: 0.4 } }}
           >
             Crie memórias doces. Ovos personalizados com ingredientes suíços e brinquedos exclusivos.
           </motion.p>
