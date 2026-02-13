@@ -41,11 +41,16 @@ export function Hero() {
             <span className="inline-block py-1 px-3 sm:px-4 rounded-full bg-white/10 text-white font-bold text-[9px] sm:text-[10px] tracking-wider uppercase mb-3 sm:mb-4 border border-white/20 backdrop-blur-md">
               Edição Limitada 2026
             </span>
-            <h1 className="text-4xl sm:text-5xl font-serif text-white leading-[0.9] tracking-tight text-glow drop-shadow-2xl">
+            <h1 className="text-4xl sm:text-5xl font-serif text-white leading-normal tracking-tight text-glow drop-shadow-2xl">
               Cacao <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-orange-400 italic relative inline-block">
+              <motion.span
+                className="text-transparent bg-clip-text bg-[length:200%_200%] italic relative inline-block pb-1"
+                style={{ backgroundImage: "linear-gradient(90deg, hsl(350 70% 45%), #f97316, hsl(350 70% 45%), #f97316)" }}
+                animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              >
                 di Pasqua
-              </span>
+              </motion.span>
             </h1>
           </motion.div>
           
