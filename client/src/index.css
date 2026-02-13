@@ -82,6 +82,20 @@
     -webkit-tap-highlight-color: transparent;
   }
   
+  .footer-gradient {
+    background: linear-gradient(135deg, #ffffff, #e8c4c4, #c0392b, #a93226, #c0392b, #e8c4c4, #ffffff);
+    background-size: 400% 400%;
+    animation: footer-gradient-move 8s ease infinite;
+  }
+
+  @keyframes footer-gradient-move {
+    0% { background-position: 0% 50%; }
+    25% { background-position: 50% 0%; }
+    50% { background-position: 100% 50%; }
+    75% { background-position: 50% 100%; }
+    100% { background-position: 0% 50%; }
+  }
+
   .custom-scrollbar::-webkit-scrollbar {
     width: 4px;
   }

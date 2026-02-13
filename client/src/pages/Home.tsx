@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { Star, Truck, ShieldCheck, Heart, Gem, MapPin, Award, Clock, HandMetal } from "lucide-react";
 import chocolateiroImg from "@assets/b106d31d-343e-4547-b4bc-9ae22b8bbfe0_1771024050017.png";
 import fabricaImg from "@assets/local_1771024042492.png";
+import logoImg from "@assets/LOGO_1771024123875.png";
 
 export default function Home() {
   return (
@@ -144,18 +145,36 @@ export default function Home() {
 
           <EggCustomizer />
           
-          <section className="py-14 sm:py-24 bg-[#3E2723] text-white text-center relative overflow-hidden mt-8 sm:mt-12">
-            <div className="container mx-auto px-4 sm:px-6 relative z-10 space-y-5 sm:space-y-8">
-              <h2 className="text-3xl sm:text-4xl md:text-6xl font-serif">Páscoa Inesquecível</h2>
-              <p className="max-w-xl mx-auto text-sm sm:text-lg text-white/70 leading-relaxed">
-                Garanta seu Cacao di Pasqua antes que nossa agenda de encomendas 2026 encerre.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-8 mt-8 sm:mt-12 text-xs sm:text-sm text-white/50">
-                <span>© 2026 Cacao di Pasqua</span>
-                <span className="hidden sm:inline">•</span>
-                <a href="#" className="hover:text-accent">Termos de Uso</a>
-                <a href="#" className="hover:text-accent">Política de Privacidade</a>
+          <section className="py-14 sm:py-24 text-white text-center relative overflow-hidden mt-8 sm:mt-12 footer-gradient">
+            <div className="container mx-auto px-4 sm:px-6 relative z-10 flex flex-col items-center space-y-6 sm:space-y-8">
+              <img src={logoImg} alt="Cacao di Pasqua" className="w-40 sm:w-56 mx-auto drop-shadow-2xl" />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-xl w-full text-left text-xs sm:text-sm">
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 text-white/80 flex-shrink-0 mt-0.5" />
+                  <span className="text-white/80">Rua João Carniel, 689 - Carniel, Gramado - RS</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-white/80 font-bold w-4 flex-shrink-0 text-center">@</span>
+                  <span className="text-white/80">contato@cacaudipasqua.com.br</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-white/80 font-bold w-4 flex-shrink-0 text-center">☎</span>
+                  <span className="text-white/80">(54) 3295-1923</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-white/80 font-bold w-4 flex-shrink-0 text-center">⬡</span>
+                  <span className="text-white/80">CNPJ: 42.891.307/0001-56</span>
+                </div>
+              </div>
+
+              <div className="w-full max-w-md border-t border-white/20 pt-5 mt-4">
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-8 text-xs sm:text-sm text-white/50">
+                  <span>© 2026 Cacao di Pasqua</span>
+                  <span className="hidden sm:inline">•</span>
+                  <a href="#" className="hover:text-white transition-colors">Termos de Uso</a>
+                  <a href="#" className="hover:text-white transition-colors">Política de Privacidade</a>
+                </div>
               </div>
             </div>
           </section>
