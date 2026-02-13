@@ -177,7 +177,7 @@ export function EggCustomizer() {
 
                 <div className="bg-secondary/30 rounded-xl p-3 sm:p-4 text-center">
                   <span className="text-xs text-muted-foreground">Preço base a partir de</span>
-                  <div className="text-lg sm:text-xl font-bold text-primary mt-1">R$ {(weight[0] * 0.5).toFixed(0)},00</div>
+                  <div className="text-lg sm:text-xl font-bold text-primary mt-1">R$ 89,98</div>
                 </div>
               </motion.div>
             )}
