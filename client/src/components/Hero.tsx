@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import heroEgg from "@/assets/hero-egg.png";
+import heroEgg from "@/assets/hero-egg-new.png";
 import { Button } from "@/components/ui/button";
 import { ArrowDown } from "lucide-react";
 
