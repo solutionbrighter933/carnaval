@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import logoImg from "@/assets/logo.png";
+import logoImg from "@/assets/logo-new.png";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Menu, ShoppingBag } from "lucide-react";
@@ -12,7 +12,7 @@ export function Navbar() {
       animate={{ y: 0 }}
       transition={{ duration: 0.8, ease: "circOut" }}
     >
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+      <div className="container mx-auto px-4 h-20 flex items-center justify-between">
         {/* Mobile Menu Icon */}
         <Button variant="ghost" size="icon" className="md:hidden text-white hover:bg-white/10">
           <Menu className="w-6 h-6" />
@@ -21,12 +21,10 @@ export function Navbar() {
         {/* Centered Logo on Mobile */}
         <Link href="/">
           <a className="flex items-center gap-2 group absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0">
-            <div className="bg-white/90 p-1 rounded-lg backdrop-blur-sm">
-               <img src={logoImg} alt="Cacao di Pasqua" className="h-8 w-auto object-contain transition-transform group-hover:scale-105" />
+            <div className="transition-transform group-hover:scale-105">
+               <img src={logoImg} alt="Cacao di Pasqua" className="h-16 w-auto object-contain drop-shadow-lg" />
             </div>
-            <span className="font-serif text-lg font-bold text-white hidden lg:block tracking-tight text-glow">
-              Cacao di Pasqua
-            </span>
+            {/* Text removed as it is in the logo */}
           </a>
         </Link>
 
