@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Upload, Sparkles, Check, ChevronRight, ChevronLeft, ShoppingBag, Loader2, PartyPopper, CreditCard, QrCode } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { PixLoadingScreen } from "./PixLoadingScreen";
 
 const CHOCOLATES = [
   { id: "lindt", label: "Lindt", desc: "Suíço Premium", color: "bg-[#8B4513]" },
@@ -54,6 +55,9 @@ export function EggCustomizer() {
   const [customerAddress, setCustomerAddress] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "card">("pix");
   const [orderSuccess, setOrderSuccess] = useState(false);
+  const [showPixLoading, setShowPixLoading] = useState(false);
+  const [pixApiDone, setPixApiDone] = useState(false);
+  const [pixResult, setPixResult] = useState<any>(null);
 
   const price = calculatePrice(weight[0]);
   const pixPrice = price * 0.7;
@@ -74,7 +78,31 @@ export function EggCustomizer() {
       return res.json();
     },
     onSuccess: () => {
-      setOrderSuccess(true);
+      if (paymentMethod === "card") {
+        setOrderSuccess(true);
+      }
+    },
+  });
+
+  const createPixPayment = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/pix/create", {
+        customerName,
+        customerPhone,
+        customerAddress,
+        weight: weight[0],
+        chocolate: selectedChocolate,
+        filling: selectedFilling,
+      });
+      return res.json();
+    },
+    onSuccess: (data) => {
+      setPixResult(data);
+      setPixApiDone(true);
+    },
+    onError: () => {
+      setPixResult({ success: false });
+      setPixApiDone(true);
     },
   });
 
@@ -91,10 +119,28 @@ export function EggCustomizer() {
     }
   };
 
+  const [pixError, setPixError] = useState(false);
+
+  const handlePixLoadingComplete = useCallback(() => {
+    setShowPixLoading(false);
+    setOrderSuccess(true);
+  }, []);
+
   const handleSubmit = () => {
     if (!customerName.trim() || !customerPhone.trim() || !customerAddress.trim()) return;
-    createOrder.mutate();
+
+    if (paymentMethod === "pix") {
+      setShowPixLoading(true);
+      createOrder.mutate();
+      createPixPayment.mutate();
+    } else {
+      createOrder.mutate();
+    }
   };
+
+  if (showPixLoading) {
+    return <PixLoadingScreen customerName={customerName} onComplete={handlePixLoadingComplete} />;
+  }
 
   if (orderSuccess) {
     return (
@@ -132,6 +178,8 @@ export function EggCustomizer() {
                 setCustomerPhone("");
                 setCustomerAddress("");
                 setPaymentMethod("pix");
+                setPixApiDone(false);
+                setPixResult(null);
               }}
             >
               Fazer Outro Pedido
