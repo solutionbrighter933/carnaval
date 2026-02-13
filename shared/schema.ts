@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, jsonb, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -14,8 +14,8 @@ export const orders = pgTable("orders", {
   customerName: text("customer_name").notNull(),
   customerPhone: text("customer_phone").notNull(),
   weight: integer("weight").notNull(),
+  chocolate: text("chocolate").notNull(),
   filling: text("filling").notNull(),
-  ingredients: text("ingredients").array().notNull(),
   photoUrl: text("photo_url"),
   notes: text("notes"),
   status: text("status").notNull().default("pending"),
