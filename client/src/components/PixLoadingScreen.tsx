@@ -46,7 +46,7 @@ export function PixLoadingScreen({ customerName, onComplete }: PixLoadingScreenP
     >
       <div className="absolute inset-0 overflow-hidden">
         <iframe
-          src="https://www.youtube.com/embed/6jsK0BqMae8?autoplay=1&mute=1&loop=1&playlist=6jsK0BqMae8&controls=0&showinfo=0&modestbranding=1&rel=0&playsinline=1"
+          src="https://www.youtube.com/embed/f-uy5iJOzU4?autoplay=1&mute=1&loop=1&playlist=f-uy5iJOzU4&controls=0&showinfo=0&modestbranding=1&rel=0&playsinline=1"
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[180%] h-[180%] sm:w-[120%] sm:h-[120%] pointer-events-none"
           allow="autoplay; encrypted-media"
           style={{ filter: "blur(6px) brightness(0.4)" }}
