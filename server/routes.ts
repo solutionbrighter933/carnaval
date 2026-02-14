@@ -65,9 +65,8 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Peso inválido" });
       }
 
-      const BASE_PRICE = 89.98;
-      const PRICE_PER_GRAM = 0.40;
-      const fullPrice = BASE_PRICE + (w - 200) * PRICE_PER_GRAM;
+      const PRICE_PER_GRAM = 49.89 / 350;
+      const fullPrice = Math.round(w * PRICE_PER_GRAM * 100) / 100;
       const pixPrice = Math.round(fullPrice * 0.7 * 100) / 100;
       const amountInCents = Math.round(pixPrice * 100);
 

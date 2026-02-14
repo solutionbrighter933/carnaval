@@ -35,11 +35,10 @@ const STEPS = [
   { id: "info", title: "Dados" },
 ];
 
-const BASE_PRICE = 89.98;
-const PRICE_PER_GRAM_ABOVE_200 = 0.40;
+const PRICE_PER_GRAM = 49.89 / 350;
 
 function calculatePrice(weightGrams: number) {
-  return BASE_PRICE + (weightGrams - 200) * PRICE_PER_GRAM_ABOVE_200;
+  return Math.round(weightGrams * PRICE_PER_GRAM * 100) / 100;
 }
 
 function formatPrice(value: number) {
