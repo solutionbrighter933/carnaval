@@ -1,10 +1,10 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
-import { Upload, Sparkles, Check, ChevronRight, ChevronLeft, ShoppingBag, Loader2, PartyPopper, CreditCard, QrCode } from "lucide-react";
+import { Upload, Sparkles, Check, ChevronRight, ChevronLeft, ShoppingBag, Loader2, PartyPopper, CreditCard, QrCode, RefreshCw, X, Image as ImageIcon } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { PixLoadingScreen } from "./PixLoadingScreen";
@@ -60,6 +60,11 @@ export function EggCustomizer() {
   const [showPixCheckout, setShowPixCheckout] = useState(false);
   const [pixApiDone, setPixApiDone] = useState(false);
   const [pixResult, setPixResult] = useState<any>(null);
+  const [uploadedPhoto, setUploadedPhoto] = useState<File | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [toyImageUrl, setToyImageUrl] = useState<string | null>(null);
+  const [eggImageUrl, setEggImageUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const price = calculatePrice(weight[0]);
   const pixPrice = price * 0.7;
@@ -108,6 +113,71 @@ export function EggCustomizer() {
       setPixApiDone(true);
     },
   });
+
+  const generateToy = useMutation({
+    mutationFn: async () => {
+      if (!uploadedPhoto) throw new Error("Nenhuma foto enviada");
+      const formData = new FormData();
+      formData.append("photo", uploadedPhoto);
+      const res = await fetch("/api/generate-toy", { method: "POST", body: formData });
+      if (!res.ok) throw new Error("Erro ao gerar brinquedo");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      if (data.success && data.imageUrl) setToyImageUrl(data.imageUrl);
+    },
+  });
+
+  const generateEgg = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/generate-egg", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chocolate: CHOCOLATES.find(c => c.id === selectedChocolate)?.label || selectedChocolate,
+          filling: FILLINGS.find(f => f.id === selectedFilling)?.label || selectedFilling,
+          weight: weight[0],
+        }),
+      });
+      if (!res.ok) throw new Error("Erro ao gerar imagem do ovo");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      if (data.success && data.imageUrl) setEggImageUrl(data.imageUrl);
+    },
+  });
+
+  const [photoError, setPhotoError] = useState<string | null>(null);
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoError(null);
+    const validTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      setPhotoError("Formato inválido. Use JPG, PNG ou WebP.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoError("Arquivo muito grande. Máximo 5MB.");
+      return;
+    }
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setUploadedPhoto(file);
+    setPhotoPreviewUrl(URL.createObjectURL(file));
+    setToyImageUrl(null);
+    generateToy.reset();
+  };
+
+  const removePhoto = () => {
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setUploadedPhoto(null);
+    setPhotoPreviewUrl(null);
+    setToyImageUrl(null);
+    setPhotoError(null);
+    generateToy.reset();
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   const nextStep = () => {
     if (currentStepIndex < STEPS.length - 1) {
@@ -162,6 +232,10 @@ export function EggCustomizer() {
     setPaymentMethod("pix");
     setPixApiDone(false);
     setPixResult(null);
+    setUploadedPhoto(null);
+    setPhotoPreviewUrl(null);
+    setToyImageUrl(null);
+    setEggImageUrl(null);
   };
 
   if (showPixLoading) {
@@ -336,14 +410,117 @@ export function EggCustomizer() {
                   <Label className="text-base sm:text-lg font-serif text-primary">Brinquedo Personalizado</Label>
                   <p className="text-[11px] sm:text-xs text-muted-foreground mt-1">Transforme uma foto em um boneco 3D</p>
                 </div>
-                
-                <div className="border-2 border-dashed border-primary/15 rounded-2xl bg-secondary/10 p-5 sm:p-6 text-center cursor-pointer hover:bg-secondary/20 active:scale-[0.98] transition-all" data-testid="button-upload-photo">
-                  <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-3 border border-primary/10 shadow-sm">
-                    <Upload className="w-5 h-5 text-accent" />
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={handlePhotoUpload}
+                  data-testid="input-photo-file"
+                />
+
+                {!photoPreviewUrl ? (
+                  <div
+                    className="border-2 border-dashed border-primary/15 rounded-2xl bg-secondary/10 p-5 sm:p-6 text-center cursor-pointer hover:bg-secondary/20 active:scale-[0.98] transition-all"
+                    data-testid="button-upload-photo"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-3 border border-primary/10 shadow-sm">
+                      <Upload className="w-5 h-5 text-accent" />
+                    </div>
+                    <span className="text-sm font-medium text-primary/70">Toque para enviar foto</span>
+                    <span className="text-[10px] text-muted-foreground block mt-1">JPG, PNG até 5MB</span>
                   </div>
-                  <span className="text-sm font-medium text-primary/70">Toque para enviar foto</span>
-                  <span className="text-[10px] text-muted-foreground block mt-1">JPG, PNG até 5MB</span>
-                </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="relative rounded-2xl overflow-hidden border border-primary/10">
+                      <img
+                        src={photoPreviewUrl}
+                        alt="Foto enviada"
+                        className="w-full h-40 object-cover"
+                        data-testid="img-photo-preview"
+                      />
+                      <button
+                        className="absolute top-2 right-2 w-7 h-7 bg-black/50 rounded-full flex items-center justify-center hover:bg-black/70 transition-colors"
+                        onClick={removePhoto}
+                        data-testid="button-remove-photo"
+                      >
+                        <X className="w-4 h-4 text-white" />
+                      </button>
+                    </div>
+
+                    {!toyImageUrl && !generateToy.isPending && (
+                      <Button
+                        data-testid="button-generate-toy"
+                        className="w-full rounded-xl bg-accent hover:bg-accent/90 text-white h-11"
+                        onClick={() => generateToy.mutate()}
+                      >
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        Gerar Boneco 3D com IA
+                      </Button>
+                    )}
+
+                    {generateToy.isPending && (
+                      <div className="bg-accent/5 rounded-xl p-4 text-center border border-accent/15">
+                        <Loader2 className="w-6 h-6 text-accent animate-spin mx-auto mb-2" />
+                        <p className="text-sm font-medium text-primary/70">Gerando boneco personalizado...</p>
+                        <p className="text-[10px] text-muted-foreground mt-1">Isso pode levar até 30 segundos</p>
+                      </div>
+                    )}
+
+                    {generateToy.isError && (
+                      <div className="bg-red-50 rounded-xl p-3 text-center border border-red-200">
+                        <p className="text-sm text-red-600 mb-2">Erro ao gerar boneco. Tente novamente.</p>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="rounded-lg text-xs border-red-200 text-red-600"
+                          onClick={() => generateToy.mutate()}
+                          data-testid="button-retry-toy"
+                        >
+                          <RefreshCw className="w-3 h-3 mr-1" /> Tentar Novamente
+                        </Button>
+                      </div>
+                    )}
+
+                    {toyImageUrl && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="space-y-3"
+                      >
+                        <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg">
+                          <img
+                            src={toyImageUrl}
+                            alt="Boneco 3D gerado"
+                            className="w-full h-48 object-contain bg-white"
+                            data-testid="img-toy-preview"
+                          />
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="flex-1 rounded-lg text-xs"
+                            onClick={() => { setToyImageUrl(null); generateToy.mutate(); }}
+                            data-testid="button-regenerate-toy"
+                          >
+                            <RefreshCw className="w-3 h-3 mr-1" /> Gerar Outro
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="flex-1 rounded-lg text-xs bg-accent hover:bg-accent/90 text-white"
+                            onClick={() => fileInputRef.current?.click()}
+                            data-testid="button-change-photo"
+                          >
+                            <Upload className="w-3 h-3 mr-1" /> Trocar Foto
+                          </Button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </div>
+                )}
 
                 <div className="bg-gradient-to-r from-accent/10 to-transparent p-3.5 rounded-xl border border-accent/15 flex gap-3 items-start">
                   <Sparkles className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
@@ -479,6 +656,40 @@ export function EggCustomizer() {
                     </div>
                   </div>
                 </div>
+
+                {!eggImageUrl && !generateEgg.isPending && (
+                  <Button
+                    data-testid="button-generate-egg"
+                    variant="outline"
+                    className="w-full rounded-xl h-11 border-accent/30 text-accent hover:bg-accent/5"
+                    onClick={() => generateEgg.mutate()}
+                  >
+                    <ImageIcon className="w-4 h-4 mr-2" />
+                    Visualizar Meu Ovo com IA
+                  </Button>
+                )}
+
+                {generateEgg.isPending && (
+                  <div className="bg-accent/5 rounded-xl p-3 text-center border border-accent/15">
+                    <Loader2 className="w-5 h-5 text-accent animate-spin mx-auto mb-1.5" />
+                    <p className="text-xs font-medium text-primary/70">Gerando visualização do ovo...</p>
+                  </div>
+                )}
+
+                {eggImageUrl && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg"
+                  >
+                    <img
+                      src={eggImageUrl}
+                      alt="Visualização do ovo"
+                      className="w-full h-44 object-contain bg-white"
+                      data-testid="img-egg-preview"
+                    />
+                  </motion.div>
+                )}
 
                 <div className="bg-secondary/30 rounded-xl p-3 space-y-2">
                   <p className="text-[11px] font-bold text-primary/70 uppercase tracking-wider">Resumo do Pedido</p>

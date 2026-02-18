@@ -4,6 +4,16 @@ import { storage } from "./storage";
 import { insertOrderSchema } from "@shared/schema";
 import { ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
+import multer from "multer";
+import OpenAI from "openai";
+
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
+
+function getOpenAI() {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) throw new Error("OPENAI_API_KEY não configurada");
+  return new OpenAI({ apiKey });
+}
 
 const UMBRELLA_BASE = "https://api-gateway.umbrellapag.com/api";
 const UMBRELLA_API_KEY = process.env.UMBRELLA_API_KEY || "";
@@ -134,6 +144,87 @@ export async function registerRoutes(
     } catch (e: any) {
       console.error("PIX creation error:", e);
       res.status(500).json({ message: "Erro interno ao processar pagamento PIX", error: e.message });
+    }
+  });
+
+  app.post("/api/generate-toy", upload.single("photo"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ success: false, message: "Nenhuma foto enviada" });
+      }
+
+      const base64Image = req.file.buffer.toString("base64");
+      const dataUrl = `data:${req.file.mimetype};base64,${base64Image}`;
+
+      const openai = getOpenAI();
+      const visionResponse = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: "Descreva detalhadamente a pessoa nesta foto: cor do cabelo, tom de pele, características faciais, roupas, acessórios e qualquer detalhe visual relevante. Seja específico e detalhado.",
+              },
+              {
+                type: "image_url",
+                image_url: { url: dataUrl },
+              },
+            ],
+          },
+        ],
+        max_tokens: 500,
+      });
+
+      const description = visionResponse.choices[0]?.message?.content || "pessoa genérica";
+
+      const imageResponse = await openai.images.generate({
+        model: "dall-e-3",
+        prompt: `Um brinquedo miniatura estilo boneco fofo chibi 3D ultra realista, feito de resina pintada à mão, com fundo branco limpo. O boneco representa: ${description}. Estilo kawaii, proporções cabeçudas, acabamento profissional de colecionador, iluminação de estúdio, renderização 3D hiper-realista.`,
+        n: 1,
+        size: "1024x1024",
+        quality: "standard",
+      });
+
+      const imageUrl = imageResponse.data[0]?.url;
+      if (!imageUrl) {
+        return res.status(500).json({ success: false, message: "Falha ao gerar imagem" });
+      }
+
+      res.json({ success: true, imageUrl });
+    } catch (e: any) {
+      console.error("Generate toy error:", e);
+      res.status(500).json({ success: false, message: "Erro ao gerar boneco", error: e.message });
+    }
+  });
+
+  app.post("/api/generate-egg", async (req, res) => {
+    try {
+      const { chocolate, filling, weight } = req.body;
+
+      if (!chocolate || !filling || !weight) {
+        return res.status(400).json({ success: false, message: "Dados obrigatórios faltando" });
+      }
+
+      const openai = getOpenAI();
+      const imageResponse = await openai.images.generate({
+        model: "dall-e-3",
+        prompt: `Um ovo de Páscoa de chocolate ${chocolate} de ${weight}g com recheio de ${filling}, cortado ao meio mostrando o recheio cremoso, ultra realista, fotografia profissional de produto, fundo branco limpo, iluminação de estúdio, acabamento premium artesanal suíço, decorado com detalhes elegantes.`,
+        n: 1,
+        size: "1024x1024",
+        quality: "standard",
+      });
+
+      const imageUrl = imageResponse.data[0]?.url;
+      if (!imageUrl) {
+        return res.status(500).json({ success: false, message: "Falha ao gerar imagem" });
+      }
+
+      res.json({ success: true, imageUrl });
+    } catch (e: any) {
+      console.error("Generate egg error:", e);
+      res.status(500).json({ success: false, message: "Erro ao gerar ovo de Páscoa", error: e.message });
     }
   });
 
